@@ -1,48 +1,92 @@
-<!doctype html>
-<html lang="pt-BR" data-theme="light">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>Modelo de Jogo — Jogos VR</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="app">
-      <header class="top">
-        <div>
-          <span class="kicker">Modelo</span>
-          <h1 id="title">Clique no Alvo</h1>
-          <p class="subtitle">Troque este jogo pelo seu. O contrato já está pronto.</p>
-        </div>
-        <button id="restart" class="btn" type="button">Reiniciar</button>
-      </header>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Encaixe os Blocos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-fase="1">
+  <!-- Camada de chuva fina decorativa no fundo -->
+  <div class="chuva-fundo" id="chuvaFundo" aria-hidden="true"></div>
 
-      <main>
-        <div class="hud">
-          <span class="pill">Alvos: <strong id="score">0</strong>/<span id="total">10</span></span>
-          <span class="pill">Tempo: <strong id="timer">0,0s</strong></span>
-        </div>
-
-        <div id="board" class="board" aria-label="Área do jogo">
-          <p id="start-hint" class="start-hint">Clique no alvo para começar</p>
-        </div>
-      </main>
-
-      <footer class="bottom">
-        <p>Este é o arquivo <code>game.js</code>. Leia os comentários e adapte.</p>
-      </footer>
-    </div>
-
-    <div id="result" class="overlay" hidden>
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
-        <div class="modal-icon" aria-hidden="true">🎯</div>
-        <h2 id="result-title">Muito bem!</h2>
-        <p id="result-text">Você concluiu o jogo.</p>
-        <button id="play-again" class="btn btn-primary full" type="button">Jogar de novo</button>
+  <main class="container-principal">
+    <!-- Cabeçalho com placar, fase e botão de tema -->
+    <header class="cabecalho">
+      <div class="titulo-area">
+        <h1>Encaixe os Blocos</h1>
+        <span class="subtitulo" id="nomeFase">Fase 1: Noite Serena</span>
       </div>
+
+      <div class="controles-topo">
+        <div class="caixa-info">
+          <span class="rotulo">Fase</span>
+          <strong id="valorFase">1 / 7</strong>
+        </div>
+        <div class="caixa-info">
+          <span class="rotulo">Pontos</span>
+          <strong id="valorPontos">0 / 30</strong>
+        </div>
+        <button type="button" id="botaoTema" class="botao-icone" aria-label="Alternar tema claro ou escuro" title="Mudar tema">
+          Tema
+        </button>
+      </div>
+    </header>
+
+    <!-- Barra de progresso da fase atual -->
+    <div class="barra-progresso-fundo" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barraProgressoBox">
+      <div class="barra-progresso-preenchimento" id="barraProgresso"></div>
     </div>
 
-    <script src="game.js"></script>
-  </body>
+    <!-- Mensagem educativa e feedback de acerto/erro -->
+    <section class="painel-feedback" aria-live="polite">
+      <p id="textoFeedback">Escolha uma das 3 peças abaixo para começar!</p>
+    </section>
+
+    <!-- Área central do jogo: Tabuleiro + Painel de Peças e Pergunta -->
+    <section class="area-jogo">
+      <!-- Tabuleiro 8x8 -->
+      <div class="tabuleiro-wrapper">
+        <div class="tabuleiro" id="tabuleiro" role="grid" aria-label="Tabuleiro 8 por 8 para encaixar blocos"></div>
+      </div>
+
+      <!-- Painel lateral / inferior de seleção e cálculo de área -->
+      <div class="painel-acoes">
+        <!-- Etapa 1 da jogada: Escolher a peça -->
+        <div class="bloco-controle" id="etapaEscolha">
+          <h2>1. Escolha uma peça</h2>
+          <div class="lista-pecas" id="listaPecas"></div>
+        </div>
+
+        <!-- Etapa 2 da jogada: Calcular a área da peça escolhida -->
+        <div class="bloco-controle oculto" id="etapaPergunta">
+          <h2>2. Qual é a área desta peça?</h2>
+          <p class="dica-area" id="textoDicaPeca">Conte quantos quadradinhos (unidades de área) ela ocupa.</p>
+          <div class="opcoes-area" id="opcoesArea"></div>
+          <button type="button" id="botaoTrocarPeca" class="botao-secundario">Escolher outra peça</button>
+        </div>
+
+        <!-- Etapa 3 da jogada: Instrução para encaixar no tabuleiro -->
+        <div class="bloco-controle oculto" id="etapaEncaixe">
+          <h2>3. Encaixe no tabuleiro</h2>
+          <p class="dica-area">Toque ou clique no quadradinho do tabuleiro onde ficará o canto superior esquerdo da peça.</p>
+          <button type="button" id="botaoCancelarEncaixe" class="botao-secundario">Trocar de peça</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tela final de vitória ou fim de jogo -->
+    <section class="tela-final oculto" id="telaFinal">
+      <h2 id="tituloFinal">Fim de Jogo!</h2>
+      <p id="mensagemFinal">Você mandou bem na geometria!</p>
+      <div class="resumo-final">
+        <p><strong>Pontuação total:</strong> <span id="pontosFinais">0</span></p>
+        <p><strong>Fase alcançada:</strong> <span id="faseFinal">1</span> de 7</p>
+      </div>
+      <button type="button" id="botaoReiniciar" class="botao-principal">Jogar Novamente</button>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
 </html>
